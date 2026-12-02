@@ -46,6 +46,7 @@ def main():
         "openclaw/package.json", "openclaw/.codex-plugin/plugin.json",
         "openclaw/.mcp.json", "openclaw/skills/browserpair/SKILL.md",
         "openclaw/assets/logo.svg", "openclaw/README.md", "openclaw/LICENSE",
+        "opencode/opencode.json", "opencode/README.md", "kilo/MCP.yaml", "kilo/README.md",
     ]
     for rel in required:
         check((ROOT / rel).is_file(), f"Missing required package file: {rel}")
@@ -115,6 +116,12 @@ def main():
     actual = {f.relative_to(ROOT / "openclaw").as_posix() for f in (ROOT / "openclaw").rglob("*") if f.is_file()}
     check(actual == expected, "Unexpected or missing OpenClaw distributable files")
     check(not any(f.is_symlink() for f in (ROOT / "openclaw").rglob("*")), "OpenClaw bundle must not contain symlinks")
+
+    oc = manifests.get("opencode/opencode.json", {})
+    check(nested(oc, "mcp", "browserpair") == {
+        "type": "remote", "url": "https://mcp.browserpair.com/mcp",
+        "enabled": True, "oauth": {"redirectUri": "http://127.0.0.1:27902/mcp/oauth/callback"}
+    }, "OpenCode V1 remote OAuth configuration changed")
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     check(PLUGIN_URL in readme, "README missing published ChatGPT plugin")

@@ -33,6 +33,8 @@ An approved Registry listing, a published ChatGPT plugin and a client's personal
 | Mistral Le Chat / Vibe | [Mistral guide](docs/mistral.md) | Custom MCP connection instructions; directory approval not verified |
 | Manus | [Manus guide](docs/manus.md) | Custom MCP connection instructions; directory approval not verified |
 | OpenClaw | [Bundle and setup guide](openclaw/README.md) | Separate declarative bundle; ClawHub plugin publication must be verified separately |
+| Kilo Code | [MCP catalog configuration and guide](kilo/README.md) | Native OAuth tested; external PR #907 submitted |
+| OpenCode | [V1 MCP configuration and guide](opencode/README.md) | Native OAuth tested on V1; ecosystem publication not verified |
 
 A package existing here is **not** proof of an external marketplace listing or an end-to-end OAuth test. Check the linked guide and the client's current capabilities before installing.
 
