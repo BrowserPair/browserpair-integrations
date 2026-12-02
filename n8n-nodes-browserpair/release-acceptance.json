@@ -1,0 +1,61 @@
+{
+  "status": "passed",
+  "version": "0.1.0",
+  "reference": "20261202-agentdev-n8n-2.50.6-e2e",
+  "date": "2026-12-02",
+  "runtime": "n8n 2.50.6, official image, isolated rootless Podman",
+  "rest": {
+    "status": "passed",
+    "scopedBrowserCount": 1,
+    "evidenceSha256": "d3fe7c6ee5f88ed2fcadb3bc34809cb44a92f36477f7763faafbc4919668b055"
+  },
+  "mcpOAuth": {
+    "status": "passed",
+    "transport": "streamable HTTP",
+    "flow": "DCR + PKCE S256",
+    "scopedBrowserCount": 1,
+    "evidenceSha256": "ce71dca6bacebbaa57a677659b68d667a34e3fd9ac99d71ea77f8667a8983f1a"
+  },
+  "workflows": {
+    "supplier-stock.json": {
+      "status": "passed",
+      "record": {
+        "availableQuantity": 22,
+        "sourceUrl": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+        "verificationState": "outcome_verified"
+      },
+      "workflowSha256": "1b22ff5a6c1fb10987bb6e55106956de406419daac00dc1d859f09e90f5850d4",
+      "executionEvidenceSha256": "946f2ab947f7a9160de0514e0224df79a46067586ca10e69188cdb094434a6ef"
+    },
+    "back-office-export.json": {
+      "status": "passed",
+      "record": {
+        "productCode": "a897fe39b1053632",
+        "netPrice": 51.77,
+        "currency": "GBP",
+        "availableQuantity": 22,
+        "sourceUrl": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+        "verificationState": "outcome_verified"
+      },
+      "workflowSha256": "f58fc30988e37664bf4f857b37078f540fc4fba30dea8e03ad54038d2fd5b3f9",
+      "executionEvidenceSha256": "ab1003bdb5309e2482304a4fb10a4f33a3f1e37f81e9163d2fc1041c5ff4482c"
+    },
+    "portal-monitor.json": {
+      "status": "passed",
+      "record": {
+        "status": "expected-marker-present",
+        "previousStatus": "unknown",
+        "changed": true,
+        "sourceUrl": "https://quotes.toscrape.com/",
+        "verificationState": "outcome_verified"
+      },
+      "workflowSha256": "d8f515fa8e8c6c2e00bc3d2b874f84c5491c3f9096a367e28f69c2728d83cbd1",
+      "executionEvidenceSha256": "cd42797aacc214cee582ad17fa0244b9cc27d29194b6c432d4b5482cbf52fe73"
+    }
+  },
+  "limitations": [
+    "Portal marker absence is regression-tested and requires complete server observation; live positive marker path accepted.",
+    "Synthetic public websites only; no CRM, spreadsheet or notification destination connected.",
+    "n8n Cloud verification and npm publication are separate from this receipt."
+  ]
+}

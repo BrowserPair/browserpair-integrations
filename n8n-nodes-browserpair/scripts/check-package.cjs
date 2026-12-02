@@ -1,0 +1,14 @@
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const p = require('../package.json');
+assert.equal(p.name, 'n8n-nodes-browserpair');
+assert.equal(p.license, 'MIT');
+assert.equal(p.n8n.strict, true);
+assert.equal(Object.keys(p.dependencies || {}).length, 0);
+assert.deepEqual(p.peerDependencies, {'n8n-workflow':'*'});
+const pack = JSON.parse(execFileSync('npm',['pack','--dry-run','--json','--ignore-scripts'],{cwd:require('node:path').join(__dirname,'..'),encoding:'utf8'}))[0];
+const files=pack.files.map(f=>f.path);
+for(const expected of [...p.n8n.nodes,...p.n8n.credentials,'dist/icons/browserpair.svg','README.md','LICENSE','workflows/supplier-stock.json','workflows/back-office-export.json','workflows/portal-monitor.json'])assert.ok(files.includes(expected),'Missing '+expected);
+for(const file of files)assert.ok(/^(?:dist\/|workflows\/|README\.md$|LICENSE$|CHANGELOG\.md$|package\.json$)/.test(file),'Unexpected file: '+file);
+assert.ok(!files.some(f=>/(?:^|\/)(?:\.env|\.npmrc|\.git|node_modules|.*\.pem|.*\.key)(?:\/|$)/.test(f)));
+console.log('Pack allowlist verified:',files.length,'files;',pack.size,'bytes; no runtime dependencies.');
