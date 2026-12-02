@@ -1,0 +1,38 @@
+name: BrowserPair n8n package checks
+on:
+  pull_request:
+    paths:
+      - 'n8n-nodes-browserpair/**'
+      - '.github/workflows/n8n-*.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'n8n-nodes-browserpair/**'
+      - '.github/workflows/n8n-*.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: n8n-nodes-browserpair
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - name: Official n8n package security scan
+        run: ./node_modules/.bin/scan-community-package .
+      - name: Verify generated templates
+        run: |
+          node scripts/generate-workflows.cjs
+          git diff --exit-code -- workflows
+      - name: Check distributable contents
+        run: node scripts/check-package.cjs

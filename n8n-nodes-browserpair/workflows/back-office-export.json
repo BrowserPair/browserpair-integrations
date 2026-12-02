@@ -1,0 +1,593 @@
+{
+  "name": "Extract a product record from a back-office portal with BrowserPair",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b9081784-f8df-497c-81b0-38717068bccd",
+      "name": "When clicking Execute workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Replace the placeholder browser ID using BrowserPair > Browser > Get Many.\n// Keep the run ID for retries of the same logical task; change for a new task.\nconst config = {\n  \"browserId\": \"brw_REPLACE_ME\",\n  \"url\": \"https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html\",\n  \"expectedText\": \"Product Information\",\n  \"logicalRunId\": \"demo-backoffice-001\",\n  \"previousStatus\": \"unknown\",\n  \"goal\": \"Read the synthetic product record for a downstream data import. Do not submit or edit anything.\"\n};\nif (config.browserId === 'brw_REPLACE_ME') throw new Error('Configure an authorized BrowserPair browser ID first');\nconst url = new URL(config.url);\nif (url.protocol !== 'https:' || !config.expectedText) throw new Error('Configure an HTTPS URL and an expected page marker');\nreturn [{json:{...config,domains:url.hostname}}];"
+      },
+      "id": "21400778-9f60-4320-87cb-beaf220d11ba",
+      "name": "Configure authorized browser",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "task",
+        "operation": "create",
+        "browserId": "={{ $json.browserId }}",
+        "goal": "={{ $json.goal }}",
+        "domains": "={{ $json.domains }}",
+        "idempotencyKey": "={{ $json.logicalRunId }}",
+        "maxSideEffects": 0
+      },
+      "id": "52129d52-c133-4169-8af2-c8381e23ed6d",
+      "name": "Create read-only task",
+      "type": "n8n-nodes-browserpair.browserPair",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const t=$input.first().json.task;\nif(!t || !t.id) throw new Error('No task ID returned');\nif(t.replayed) throw new Error('This run ID already belongs to task '+t.id+'; inspect it before starting a new logical run');\nreturn [{json:{task:t}}];"
+      },
+      "id": "d7a4dcf2-a4ab-4ab3-8ef7-03fff7678c31",
+      "name": "Reject duplicate or completed task",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 3,
+        "unit": "seconds"
+      },
+      "id": "48e57697-952c-4b2e-86ab-76deada33c16",
+      "name": "Wait before navigation",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "task",
+        "operation": "get",
+        "taskId": "={{ $(\"Create read-only task\").first().json.task.id }}"
+      },
+      "id": "7c2cb627-025a-432c-81e6-dfb57ef9e3f1",
+      "name": "Read state before navigation",
+      "type": "n8n-nodes-browserpair.browserPair",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = $input.first().json.task;\nif (!t || !t.id) throw new Error('BrowserPair returned no task');\nif (t.effectState === 'effect_unknown' || t.status === 'effect_unknown') throw new Error('Uncertain browser effect: inspect task ' + t.id + ' manually; do not retry an action');\nif (t.status === 'failed' || t.status === 'cancelled') throw new Error('BrowserPair task stopped: ' + t.id + ' (' + t.status + ')');\nif (t.status === 'confirmation_required' || t.status === 'user_step_required' || t.status === 'blocked') throw new Error('Human action required: inspect ' + t.id + ' in BrowserPair; do not bypass approval');\nconst phase = \"navigate\";\nif (phase === 'finish' && t.status === 'completed') {\n  if (t.verificationState !== 'outcome_verified') throw new Error('Result needs review: ' + t.id);\n  return [{json:{task:t,ready:true}}];\n}\nif (phase === 'observe' && t.effectState === 'verified_failure') throw new Error('Navigation failed: '+t.id);\nif (phase !== 'finish' && t.status === 'input_required' && t.interaction?.type === 'observation' && Number.isSafeInteger(t.interactionGeneration) && t.interactionGeneration > 0 && !['prepared','executing'].includes(t.effectState) && (phase !== 'observe' || t.effectState === 'verified_success')) return [{json:{task:t,ready:true}}];\nif (!['queued','dispatched','accepted','running','active','action_pending','input_required','completed'].includes(t.status)) throw new Error('Unexpected task state: '+t.id);\nif (t.status === 'completed') throw new Error('Task ended before expected action: ' + t.id);\nif ($runIndex >= 5) throw new Error('Timed out waiting for BrowserPair task ' + t.id + '; inspect or cancel it; do not create a duplicate');\nreturn [{json:{task:t,ready:false}}];"
+      },
+      "id": "9dbc1f98-2d16-4c9d-8039-d392fd432fd8",
+      "name": "Check navigation readiness",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "25b72619-2708-4e8a-8fdb-c74d65831f3f",
+              "leftValue": "={{ $json.ready }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8d310ba8-d39c-44b9-87f1-cc56ca444bff",
+      "name": "Ready to navigate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "task",
+        "operation": "respond",
+        "taskId": "={{ $json.task.id }}",
+        "interactionGeneration": "={{ $json.task.interactionGeneration }}",
+        "action": "={{ JSON.stringify({kind:\"navigate\",url:$(\"Configure authorized browser\").first().json.url}) }}"
+      },
+      "id": "01f07e14-1cf9-4fca-8fd5-ec73d99660c1",
+      "name": "Navigate once",
+      "type": "n8n-nodes-browserpair.browserPair",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 3,
+        "unit": "seconds"
+      },
+      "id": "f5810d53-7783-4f1e-8fcd-3c3fbd3a6bac",
+      "name": "Wait for observation",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2160,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "task",
+        "operation": "get",
+        "taskId": "={{ $(\"Create read-only task\").first().json.task.id }}"
+      },
+      "id": "1b31f7d5-76a5-45ce-8e16-a4167662c583",
+      "name": "Read page observation",
+      "type": "n8n-nodes-browserpair.browserPair",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = $input.first().json.task;\nif (!t || !t.id) throw new Error('BrowserPair returned no task');\nif (t.effectState === 'effect_unknown' || t.status === 'effect_unknown') throw new Error('Uncertain browser effect: inspect task ' + t.id + ' manually; do not retry an action');\nif (t.status === 'failed' || t.status === 'cancelled') throw new Error('BrowserPair task stopped: ' + t.id + ' (' + t.status + ')');\nif (t.status === 'confirmation_required' || t.status === 'user_step_required' || t.status === 'blocked') throw new Error('Human action required: inspect ' + t.id + ' in BrowserPair; do not bypass approval');\nconst phase = \"observe\";\nif (phase === 'finish' && t.status === 'completed') {\n  if (t.verificationState !== 'outcome_verified') throw new Error('Result needs review: ' + t.id);\n  return [{json:{task:t,ready:true}}];\n}\nif (phase === 'observe' && t.effectState === 'verified_failure') throw new Error('Navigation failed: '+t.id);\nif (phase !== 'finish' && t.status === 'input_required' && t.interaction?.type === 'observation' && Number.isSafeInteger(t.interactionGeneration) && t.interactionGeneration > 0 && !['prepared','executing'].includes(t.effectState) && (phase !== 'observe' || t.effectState === 'verified_success')) return [{json:{task:t,ready:true}}];\nif (!['queued','dispatched','accepted','running','active','action_pending','input_required','completed'].includes(t.status)) throw new Error('Unexpected task state: '+t.id);\nif (t.status === 'completed') throw new Error('Task ended before expected action: ' + t.id);\nif ($runIndex >= 5) throw new Error('Timed out waiting for BrowserPair task ' + t.id + '; inspect or cancel it; do not create a duplicate');\nreturn [{json:{task:t,ready:false}}];"
+      },
+      "id": "ad4bbe6e-9221-432f-8d21-cc08b8409a3f",
+      "name": "Check observation readiness",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "59d44648-9d4f-46c1-8fdb-5be706212aef",
+              "leftValue": "={{ $json.ready }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "21121b67-2dd7-44e5-87a3-fea666716c36",
+      "name": "Observation ready",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const t=$input.first().json.task;\nconst config=$(\"Configure authorized browser\").first().json;\nconst snapshot=t.interaction?.snapshot;\nconst text=typeof snapshot?.text === 'string' ? snapshot.text : '';\nconst url=snapshot?.url;\nif (typeof url !== 'string' || url !== config.url) throw new Error('Unexpected navigation URL; inspect task '+t.id);\nif (!text.includes(config.expectedText)) throw new Error('Expected marker not present; inspect task '+t.id);\nconst upc = text.match(/\\bUPC\\s+([a-f0-9]{16})\\b/i);\nconst stock = text.match(/In stock\\s*\\(\\s*(\\d+)\\s+available\\s*\\)/i);\nconst price = text.match(/Price\\s*\\(excl\\.\\s*tax\\)\\s*[^0-9]*(\\d+(?:\\.\\d{2})?)/i);\nif (!upc || !stock || !price) throw new Error('Expected sample product fields not found');\nconst record = { productCode: upc[1], netPrice: Number(price[1]), currency: 'GBP', availableQuantity: Number(stock[1]), sourceUrl: url };\nreturn [{json:{taskId:t.id,interactionGeneration:t.interactionGeneration,record,action:{kind:'done',summary:'Read-only observation validated',expectedOutcome:{criteria:[{kind:'url_equals',value:url},{kind:'text_contains',value:config.expectedText}]},tabs:'close'}}}];"
+      },
+      "id": "5f8cad8d-b25f-4038-8cd0-4ceccaa736b1",
+      "name": "Prepare verified result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "task",
+        "operation": "respond",
+        "taskId": "={{ $json.taskId }}",
+        "interactionGeneration": "={{ $json.interactionGeneration }}",
+        "action": "={{ JSON.stringify($json.action) }}"
+      },
+      "id": "f649f8db-4970-419f-8551-1c25b740bb33",
+      "name": "Finish with independent evidence",
+      "type": "n8n-nodes-browserpair.browserPair",
+      "typeVersion": 1,
+      "position": [
+        3360,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 3,
+        "unit": "seconds"
+      },
+      "id": "4addd320-7d45-49e4-85dc-0996767aa55d",
+      "name": "Wait for verification",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "task",
+        "operation": "get",
+        "taskId": "={{ $(\"Create read-only task\").first().json.task.id }}"
+      },
+      "id": "dc020e44-a4e8-4e02-8f9c-c519c9d4de1c",
+      "name": "Read final task",
+      "type": "n8n-nodes-browserpair.browserPair",
+      "typeVersion": 1,
+      "position": [
+        3840,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = $input.first().json.task;\nif (!t || !t.id) throw new Error('BrowserPair returned no task');\nif (t.effectState === 'effect_unknown' || t.status === 'effect_unknown') throw new Error('Uncertain browser effect: inspect task ' + t.id + ' manually; do not retry an action');\nif (t.status === 'failed' || t.status === 'cancelled') throw new Error('BrowserPair task stopped: ' + t.id + ' (' + t.status + ')');\nif (t.status === 'confirmation_required' || t.status === 'user_step_required' || t.status === 'blocked') throw new Error('Human action required: inspect ' + t.id + ' in BrowserPair; do not bypass approval');\nconst phase = \"finish\";\nif (phase === 'finish' && t.status === 'completed') {\n  if (t.verificationState !== 'outcome_verified') throw new Error('Result needs review: ' + t.id);\n  return [{json:{task:t,ready:true}}];\n}\nif (phase === 'observe' && t.effectState === 'verified_failure') throw new Error('Navigation failed: '+t.id);\nif (phase !== 'finish' && t.status === 'input_required' && t.interaction?.type === 'observation' && Number.isSafeInteger(t.interactionGeneration) && t.interactionGeneration > 0 && !['prepared','executing'].includes(t.effectState) && (phase !== 'observe' || t.effectState === 'verified_success')) return [{json:{task:t,ready:true}}];\nif (!['queued','dispatched','accepted','running','active','action_pending','input_required','completed'].includes(t.status)) throw new Error('Unexpected task state: '+t.id);\nif (t.status === 'completed') throw new Error('Task ended before expected action: ' + t.id);\nif ($runIndex >= 5) throw new Error('Timed out waiting for BrowserPair task ' + t.id + '; inspect or cancel it; do not create a duplicate');\nreturn [{json:{task:t,ready:false}}];"
+      },
+      "id": "e1ef9d7a-1dc5-4c2a-86b7-abf394d357ea",
+      "name": "Check final verification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7d1a8bbf-d8d9-4f99-87ec-02660a7bc605",
+              "leftValue": "={{ $json.ready }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3f196027-181c-4afd-8952-d18617586b34",
+      "name": "Result verified",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const task=$input.first().json.task;\nif (task.status !== 'completed' || task.verificationState !== 'outcome_verified') throw new Error('Unverified task result');\nconst record=$(\"Prepare verified result\").first().json.record;\nreturn [{json:{...record,taskId:task.id,verificationState:task.verificationState}}];"
+      },
+      "id": "107af1be-42bc-4eac-8a5f-ff67c5b76c94",
+      "name": "Verified record only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4560,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "Configure authorized browser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure authorized browser": {
+      "main": [
+        [
+          {
+            "node": "Create read-only task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create read-only task": {
+      "main": [
+        [
+          {
+            "node": "Reject duplicate or completed task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reject duplicate or completed task": {
+      "main": [
+        [
+          {
+            "node": "Wait before navigation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait before navigation": {
+      "main": [
+        [
+          {
+            "node": "Read state before navigation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read state before navigation": {
+      "main": [
+        [
+          {
+            "node": "Check navigation readiness",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check navigation readiness": {
+      "main": [
+        [
+          {
+            "node": "Ready to navigate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready to navigate": {
+      "main": [
+        [
+          {
+            "node": "Navigate once",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait before navigation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Navigate once": {
+      "main": [
+        [
+          {
+            "node": "Wait for observation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for observation": {
+      "main": [
+        [
+          {
+            "node": "Read page observation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read page observation": {
+      "main": [
+        [
+          {
+            "node": "Check observation readiness",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check observation readiness": {
+      "main": [
+        [
+          {
+            "node": "Observation ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Observation ready": {
+      "main": [
+        [
+          {
+            "node": "Prepare verified result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait for observation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare verified result": {
+      "main": [
+        [
+          {
+            "node": "Finish with independent evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finish with independent evidence": {
+      "main": [
+        [
+          {
+            "node": "Wait for verification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for verification": {
+      "main": [
+        [
+          {
+            "node": "Read final task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read final task": {
+      "main": [
+        [
+          {
+            "node": "Check final verification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check final verification": {
+      "main": [
+        [
+          {
+            "node": "Result verified",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result verified": {
+      "main": [
+        [
+          {
+            "node": "Verified record only",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait for verification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  },
+  "pinData": {},
+  "tags": []
+}

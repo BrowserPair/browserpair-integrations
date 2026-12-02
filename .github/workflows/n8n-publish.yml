@@ -1,0 +1,53 @@
+name: Publish reviewed BrowserPair n8n node
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact package version approved for release
+        required: true
+        type: string
+      acceptance:
+        description: Reference to reviewed successful live n8n acceptance evidence
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: browserpair-n8n-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'BrowserPair/browserpair-integrations' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: n8n-nodes-browserpair
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.22.1'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - name: Verify approved version and acceptance reference
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          ACCEPTANCE_REF: ${{ inputs.acceptance }}
+        run: |
+          test "$(node -p 'require("./package.json").version')" = "$RELEASE_VERSION"
+          test -n "$ACCEPTANCE_REF"
+          test -f release-acceptance.json
+          node -e 'const a=require("./release-acceptance.json"); if(a.status!=="passed"||a.version!==process.env.RELEASE_VERSION||a.reference!==process.env.ACCEPTANCE_REF) process.exit(1)'
+      - run: npm ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - name: Official n8n package security scan
+        run: ./node_modules/.bin/scan-community-package .
+      - run: node scripts/check-package.cjs
+      - name: Publish with npm OIDC and provenance
+        run: npm publish --provenance --access public

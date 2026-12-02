@@ -2,6 +2,7 @@
 """Check BrowserPair's public integration packages without network access."""
 
 import json
+import os
 import re
 import struct
 from pathlib import Path
@@ -53,7 +54,17 @@ def main():
         check((ROOT / rel).is_file(), f"Missing required package file: {rel}")
 
     manifests = {}
-    for path in sorted(ROOT.rglob("*.json")):
+    # Validate source manifests, not the new n8n package's installed third-party
+    # dependencies and build output. The n8n-specific CI validates the archive.
+    json_paths = []
+    for directory, dirs, files in os.walk(ROOT):
+        parent = Path(directory).relative_to(ROOT)
+        if parent == Path("."):
+            dirs[:] = [d for d in dirs if d != ".git"]
+        if parent == Path("n8n-nodes-browserpair"):
+            dirs[:] = [d for d in dirs if d not in ("node_modules", "dist")]
+        json_paths.extend(Path(directory) / f for f in files if f.endswith(".json"))
+    for path in sorted(json_paths):
         rel = path.relative_to(ROOT).as_posix()
         manifests[rel] = get_json(rel)
 
