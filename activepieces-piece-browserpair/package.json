@@ -1,0 +1,30 @@
+{
+  "name": "@browserpair/piece-browserpair",
+  "version": "0.0.1",
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "dependencies": {},
+  "description": "BrowserPair community piece for Activepieces: authorized Chrome tasks and verified read-only outcomes.",
+  "license": "MIT",
+  "homepage": "https://browserpair.com/",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "DISCLOSURE",
+    "LICENSE",
+    "README.md",
+    "THIRD_PARTY_NOTICES.txt",
+    "package.json",
+    "src/i18n",
+    "src/index.js"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BrowserPair/browserpair-integrations.git",
+    "directory": "activepieces-piece-browserpair"
+  },
+  "contentPolicy": {
+    "class": "dual-use"
+  }
+}

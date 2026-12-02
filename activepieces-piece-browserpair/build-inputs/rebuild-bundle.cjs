@@ -1,0 +1,20 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+const esbuild = require('esbuild');
+const root = process.cwd();
+const piecePath = path.join(root,'packages/pieces/community/browserpair-stable-qa');
+const distPath = path.join(root,'bundle-result');
+fs.mkdirSync(path.join(distPath,'src'),{recursive:true});
+const helper = path.join(root,'official-bundler/bundle-piece-utils.ts');
+const compiled = helper.replace(/\.ts$/,'.cjs');
+fs.writeFileSync(compiled,esbuild.transformSync(fs.readFileSync(helper,'utf8'),{loader:'ts',format:'cjs',target:'node20'}).code);
+const {bundlePieceUtils} = require(compiled);
+(async()=>{
+ const result = await bundlePieceUtils.bundlePiece({piecePath,distPath,repoRoot:root});
+ assert.deepEqual(result.external,[],'Unexpected external runtime dependencies');
+ assert.equal(result.extraBundleFiles.length,0);
+ const file=path.join(distPath,'src/index.js');
+ console.log('Rebuilt bundle:',fs.statSync(file).size,'bytes',createHash('sha256').update(fs.readFileSync(file)).digest('hex'));
+})().catch(e=>{console.error(e.message);process.exitCode=1;});

@@ -1,0 +1,90 @@
+name: Stage Activepieces npm release (maintainer initiated)
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_commit:
+        description: Exact reviewed main commit
+        required: true
+        type: string
+      confirm_stage:
+        description: Confirm creation of a public npm staging placeholder
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: activepieces-npm-stage-0.0.1
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'BrowserPair/browserpair-integrations' && github.ref == 'refs/heads/main' && inputs.confirm_stage && inputs.expected_commit == github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+      - name: Rebuild exact accepted bundle
+        run: bash activepieces-piece-browserpair/rebuild.sh
+      - name: Verify and test the packed artifact
+        run: bash activepieces-piece-browserpair/check-package.sh "$RUNNER_TEMP/activepieces-package"
+      - name: Save tested release artifact
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: activepieces-npm-candidate
+          path: |
+            ${{ runner.temp }}/activepieces-package/browserpair-piece-browserpair-0.0.1.tgz
+            ${{ runner.temp }}/activepieces-package/pack.json
+          if-no-files-found: error
+          retention-days: 7
+  stage:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: activepieces-npm-stage
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.22.1'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          name: activepieces-npm-candidate
+          path: candidate
+      - name: Verify reviewed artifact
+        run: |
+          python3 - <<'PYTHON'
+          import hashlib, base64, json, tarfile
+          from pathlib import Path
+          r=Path('candidate')
+          f=r/'browserpair-piece-browserpair-0.0.1.tgz'
+          p=json.loads((r/'pack.json').read_text())[0]
+          assert p['name']=='@browserpair/piece-browserpair' and p['version']=='0.0.1'
+          assert p['integrity']=='sha512-'+base64.b64encode(hashlib.sha512(f.read_bytes()).digest()).decode()
+          with tarfile.open(f) as t:
+              m=json.load(t.extractfile('package/package.json'))
+              assert m['name']=='@browserpair/piece-browserpair' and m['version']=='0.0.1'
+              assert m['contentPolicy']=={'class':'dual-use'}
+              assert m['repository']['url']=='git+https://github.com/BrowserPair/browserpair-integrations.git'
+              assert hashlib.sha256(t.extractfile('package/src/index.js').read()).hexdigest()=='8c60efd54a0c9b147a7f2e78c3851fb085899bd9301500aad7965c04d17345bc'
+          PYTHON
+      - name: Check npm stage support
+        run: |
+          node -e "const [a,b]=process.argv[1].split('.').map(Number); if(a<11 || (a===11&&b<15)) process.exit(1)" "$(npm --version)"
+      - name: Stage with provenance (never approve or direct publish)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.ACTIVEPIECES_NPM_STAGE_TOKEN }}
+        run: npm stage publish ./candidate/browserpair-piece-browserpair-0.0.1.tgz --access public --provenance --ignore-scripts --registry=https://registry.npmjs.org/
