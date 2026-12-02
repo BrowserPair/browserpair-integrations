@@ -3,6 +3,7 @@
 
 import json
 import re
+import struct
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,7 +46,7 @@ def main():
         "docs/kimi.md", "docs/manus.md", "docs/mistral.md", "docs/perplexity.md",
         "openclaw/package.json", "openclaw/.codex-plugin/plugin.json",
         "openclaw/.mcp.json", "openclaw/skills/browserpair/SKILL.md",
-        "openclaw/assets/logo.svg", "openclaw/README.md", "openclaw/LICENSE",
+        "openclaw/assets/logo.svg", "openclaw/assets/icon.png", "openclaw/README.md", "openclaw/LICENSE",
         "opencode/opencode.json", "opencode/README.md", "kilo/MCP.yaml", "kilo/README.md",
     ]
     for rel in required:
@@ -112,10 +113,27 @@ def main():
     third = ROOT / "openclaw/skills/browserpair/SKILL.md"
     if first.is_file() and third.is_file():
         check(first.read_bytes() == third.read_bytes(), "OpenClaw skill copy must match the shared skill")
-    expected = {"package.json", ".codex-plugin/plugin.json", ".mcp.json", "skills/browserpair/SKILL.md", "assets/logo.svg", "README.md", "LICENSE"}
+    expected = {"package.json", ".codex-plugin/plugin.json", ".mcp.json", "skills/browserpair/SKILL.md", "assets/logo.svg", "assets/icon.png", "README.md", "LICENSE"}
     actual = {f.relative_to(ROOT / "openclaw").as_posix() for f in (ROOT / "openclaw").rglob("*") if f.is_file()}
     check(actual == expected, "Unexpected or missing OpenClaw distributable files")
     check(not any(f.is_symlink() for f in (ROOT / "openclaw").rglob("*")), "OpenClaw bundle must not contain symlinks")
+
+    # ClawHub discovers catalog artwork from this fixed bundled PNG path.
+    icon_path = ROOT / "openclaw/assets/icon.png"
+    if icon_path.is_file():
+        icon = icon_path.read_bytes()
+        valid_header = (
+            len(icon) >= 33
+            and icon[:8] == b"\x89PNG\r\n\x1a\n"
+            and icon[8:16] == b"\x00\x00\x00\x0dIHDR"
+        )
+        check(valid_header, "OpenClaw catalog icon must be a PNG")
+        check(len(icon) <= 512 * 1024, "OpenClaw catalog icon exceeds 512 KiB")
+        if valid_header:
+            check(struct.unpack(">II", icon[16:24]) == (512, 512),
+                  "OpenClaw catalog icon must be 512x512")
+    check(any(path in bundle.get("files", []) for path in ("assets/", "assets/icon.png")),
+          "OpenClaw package allowlist must include catalog icon")
 
     oc = manifests.get("opencode/opencode.json", {})
     check(nested(oc, "mcp", "browserpair") == {

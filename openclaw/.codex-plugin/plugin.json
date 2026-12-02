@@ -1,6 +1,6 @@
 {
   "name": "browserpair",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Use BrowserPair to work in your own signed-in Chrome through OAuth MCP, with user-controlled browser permissions and verified task results.",
   "author": {
     "name": "BrowserPair",
