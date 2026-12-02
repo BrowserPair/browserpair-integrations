@@ -35,6 +35,7 @@ An approved Registry listing, a published ChatGPT plugin and a client's personal
 | OpenClaw | [Bundle and setup guide](openclaw/README.md) | Separate declarative bundle; ClawHub plugin publication must be verified separately |
 | Kilo Code | [MCP catalog configuration and guide](kilo/README.md) | Native OAuth tested; external PR #907 submitted |
 | n8n | [REST node and MCP setup](n8n-nodes-browserpair/) | Live n8n acceptance passed; npm publication and verified-node review pending |
+| Activepieces | [Independent community piece](activepieces-piece-browserpair/) | Community Edition engine test passed; npm and official catalogue approval pending |
 | OpenCode | [V1 MCP configuration and guide](opencode/README.md) | Native OAuth tested on V1; ecosystem publication not verified |
 
 A package existing here is **not** proof of an external marketplace listing or an end-to-end OAuth test. Check the linked guide and the client's current capabilities before installing.
