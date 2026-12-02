@@ -43,6 +43,9 @@ def main():
         "plugins/browserpair/rules/browserpair.mdc", "plugins/browserpair/assets/logo.svg",
         "docs/connection-and-testing.md", "docs/gemini.md", "docs/grok.md",
         "docs/kimi.md", "docs/manus.md", "docs/mistral.md", "docs/perplexity.md",
+        "openclaw/package.json", "openclaw/.codex-plugin/plugin.json",
+        "openclaw/.mcp.json", "openclaw/skills/browserpair/SKILL.md",
+        "openclaw/assets/logo.svg", "openclaw/README.md", "openclaw/LICENSE",
     ]
     for rel in required:
         check((ROOT / rel).is_file(), f"Missing required package file: {rel}")
@@ -94,6 +97,24 @@ def main():
     second = ROOT / "plugins/browserpair/skills/browserpair/SKILL.md"
     if first.is_file() and second.is_file():
         check(first.read_bytes() == second.read_bytes(), "The two packaged BrowserPair Skills must stay identical")
+
+    bundle = manifests.get("openclaw/package.json", {})
+    marker = manifests.get("openclaw/.codex-plugin/plugin.json", {})
+    check(bundle.get("name") == "@browserpair-dev/browserpair", "OpenClaw package scope changed")
+    check(marker.get("name") == "browserpair", "OpenClaw plugin id changed")
+    check(bundle.get("version") == marker.get("version"), "OpenClaw bundle versions disagree")
+    check(not any(bundle.get(k) for k in ("scripts", "dependencies", "devDependencies", "optionalDependencies")), "OpenClaw bundle must remain declarative")
+    check(not (ROOT / "openclaw/openclaw.plugin.json").exists(), "Do not switch the bundle to native plugin format")
+    check(nested(bundle, "openclaw", "extensions") is None, "OpenClaw bundle must not declare executable extensions")
+    mcp = manifests.get("openclaw/.mcp.json", {})
+    check(mcp == {"mcpServers": {"browserpair": {"type": "http", "url": "https://mcp.browserpair.com/mcp", "auth": "oauth"}}}, "OpenClaw remote OAuth definition changed")
+    third = ROOT / "openclaw/skills/browserpair/SKILL.md"
+    if first.is_file() and third.is_file():
+        check(first.read_bytes() == third.read_bytes(), "OpenClaw skill copy must match the shared skill")
+    expected = {"package.json", ".codex-plugin/plugin.json", ".mcp.json", "skills/browserpair/SKILL.md", "assets/logo.svg", "README.md", "LICENSE"}
+    actual = {f.relative_to(ROOT / "openclaw").as_posix() for f in (ROOT / "openclaw").rglob("*") if f.is_file()}
+    check(actual == expected, "Unexpected or missing OpenClaw distributable files")
+    check(not any(f.is_symlink() for f in (ROOT / "openclaw").rglob("*")), "OpenClaw bundle must not contain symlinks")
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     check(PLUGIN_URL in readme, "README missing published ChatGPT plugin")

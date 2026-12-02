@@ -32,6 +32,7 @@ An approved Registry listing, a published ChatGPT plugin and a client's personal
 | Perplexity | [Perplexity guide](docs/perplexity.md) · `plugin.json` | Custom import instructions; directory approval not verified |
 | Mistral Le Chat / Vibe | [Mistral guide](docs/mistral.md) | Custom MCP connection instructions; directory approval not verified |
 | Manus | [Manus guide](docs/manus.md) | Custom MCP connection instructions; directory approval not verified |
+| OpenClaw | [Bundle and setup guide](openclaw/README.md) | Separate declarative bundle; ClawHub plugin publication must be verified separately |
 
 A package existing here is **not** proof of an external marketplace listing or an end-to-end OAuth test. Check the linked guide and the client's current capabilities before installing.
 
@@ -60,6 +61,7 @@ Some clients use the base URL `https://mcp.browserpair.com` instead. Use the end
 | `gemini-extension.json`, `BROWSERPAIR.md` | Gemini CLI integration and context |
 | `kimi.plugin.json`, `.grok-plugin/` | Kimi and Grok Build package metadata |
 | `.cursor-plugin/`, `plugins/browserpair/` | Cursor marketplace entry and bundled plugin |
+| `openclaw/` | OpenClaw bundle with BrowserPair skill and remote OAuth MCP definition |
 | `docs/` | Platform-specific guides and the shared acceptance test |
 | `scripts/validate_integrations.py` | Offline manifest, path and Skill-consistency checks |
 
