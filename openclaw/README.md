@@ -13,7 +13,7 @@ embedded credentials.
    is visible in ClawHub, install the pinned package:
 
    ```bash
-   openclaw plugins install clawhub:@browserpair-dev/browserpair@1.0.0
+   openclaw plugins install clawhub:@browserpair-dev/browserpair@1.0.1
    ```
 
    For source testing instead, run `openclaw plugins install ./openclaw` from
