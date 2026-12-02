@@ -1,0 +1,23 @@
+{
+  "name": "browserpair",
+  "version": "1.0.0",
+  "description": "Use BrowserPair to work in your own signed-in Chrome through OAuth MCP, with user-controlled browser permissions and verified task results.",
+  "author": {
+    "name": "BrowserPair",
+    "email": "info@browserpair.com"
+  },
+  "homepage": "https://browserpair.com",
+  "repository": "https://github.com/BrowserPair/browserpair-integrations",
+  "license": "MIT",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "BrowserPair",
+    "shortDescription": "Work in your own signed-in Chrome.",
+    "defaultPrompt": [
+      "List my connected BrowserPair browsers and report which are online.",
+      "Open example.com in my authorized Chrome and report the main heading."
+    ],
+    "logo": "./assets/logo.svg"
+  }
+}

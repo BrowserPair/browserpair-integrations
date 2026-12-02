@@ -1,0 +1,41 @@
+{
+  "name": "@browserpair-dev/browserpair",
+  "version": "1.0.0",
+  "description": "Use BrowserPair to work in your own signed-in Chrome through OAuth MCP, with user-controlled browser permissions and verified task results.",
+  "license": "MIT",
+  "author": {
+    "name": "BrowserPair",
+    "email": "info@browserpair.com"
+  },
+  "homepage": "https://browserpair.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BrowserPair/browserpair-integrations.git",
+    "directory": "openclaw"
+  },
+  "bugs": {
+    "url": "https://github.com/BrowserPair/browserpair-integrations/issues"
+  },
+  "keywords": [
+    "browser",
+    "chrome",
+    "mcp",
+    "browser-automation"
+  ],
+  "files": [
+    ".codex-plugin/plugin.json",
+    ".mcp.json",
+    "skills/",
+    "assets/",
+    "README.md",
+    "LICENSE"
+  ],
+  "openclaw": {
+    "compat": {
+      "pluginApi": ">=2026.11.13"
+    },
+    "build": {
+      "openclawVersion": "2026.11.13"
+    }
+  }
+}
