@@ -6,10 +6,10 @@ For AI-driven browser tasks, use n8n's built-in MCP Client Tool with BrowserPair
 
 ## Installation
 
-This package is under development. Until the first verified npm release, install a
-reviewed locally built tarball into an isolated self-hosted n8n instance. Target:
-n8n 2.50.6 (path-segment escaping requires n8n 2.46.1 or later).
-The npm listing and n8n Cloud verification are separate gates, not claimed here.
+After publication, install `n8n-nodes-browserpair` through Settings > Community
+Nodes in self-hosted n8n. The reviewed package and all three examples passed
+live acceptance on n8n 2.50.6 (path-segment escaping requires n8n 2.46.1 or later).
+Check the package's npm availability and n8n Cloud verification separately.
 
 ## Credentials
 
@@ -56,9 +56,11 @@ Use n8n's MCP Client Tool with Streamable HTTP and the official remote MCP URL
 https://mcp.browserpair.com/mcp. For Bearer authentication, use a dedicated
 BrowserPair Agent Key in n8n's credential store. The agent must call browser_list,
 browser_run, task_state, the necessary task actions, and task_done with expected
-outcome criteria. A task may wait for user approval. OAuth interoperability
-with n8n must pass a live authorization and scoped-tool test before being
-advertised. See [the common acceptance checklist](https://github.com/BrowserPair/browserpair-integrations/blob/main/docs/connection-and-testing.md).
+outcome criteria. A task may wait for user approval. n8n 2.50.6's built-in MCP
+Client OAuth2 credential was tested with dynamic client registration and PKCE
+S256, the real BrowserPair consent screen, and a successful scoped
+`browser_list` call. OAuth is supported through the built-in MCP client; the
+community REST node uses Agent Key authentication. See [the common acceptance checklist](https://github.com/BrowserPair/browserpair-integrations/blob/main/docs/connection-and-testing.md).
 
 ## Data and safety
 

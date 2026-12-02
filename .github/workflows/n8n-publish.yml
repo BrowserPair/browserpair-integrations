@@ -42,6 +42,7 @@ jobs:
           test -n "$ACCEPTANCE_REF"
           test -f release-acceptance.json
           node -e 'const a=require("./release-acceptance.json"); if(a.status!=="passed"||a.version!==process.env.RELEASE_VERSION||a.reference!==process.env.ACCEPTANCE_REF) process.exit(1)'
+      - run: node scripts/check-acceptance.cjs
       - run: npm ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund
       - run: npm run lint
       - run: npm run build

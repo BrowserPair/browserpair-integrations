@@ -11,7 +11,6 @@ function code(workflow,name) { return workflow.nodes.find(n=>n.name===name).para
 function run(workflow,node,data,extra={}) {
   const { config, record, runIndex=0 } = extra;
   return vm.runInNewContext('(function(){'+code(workflow,node)+'})()',{
-    URL,
     $runIndex:runIndex,
     $input:{first:()=>({json:data})},
     $:name=>({first:()=>({json:name==='Configure authorized browser'?config:{record}})}),
@@ -75,10 +74,31 @@ test('Back-office sample parses only structured product fields',()=>{
   assert.equal(r.record.availableQuantity,22);
 });
 test('Portal sample reports marker status and change',()=>{
-  const w=load(names[2]);const url='https://example.com/';
-  const config={url,expectedText:'Example Domain',previousStatus:'unknown'};
-  const task={id:'tsk_synthetic',interactionGeneration:4,interaction:{snapshot:{url,text:'Example Domain'}}};
+  const w=load(names[2]);const url='https://quotes.toscrape.com/';
+  const config={url,expectedText:'The world as we have created it',evidenceText:'Tags:',previousStatus:'unknown'};
+  const task={id:'tsk_synthetic',interactionGeneration:4,interaction:{snapshot:{url,text:'The world as we have created it Tags: change'}}};
   const r=run(w,'Prepare verified result',{task},{config})[0].json;
   assert.equal(r.record.status,'expected-marker-present');
   assert.equal(r.record.changed,true);
+  assert.equal(r.action.expectedOutcome.criteria.length,3);
+  assert.equal(r.action.expectedOutcome.criteria[2].kind,'text_contains');
+  const absent=run(w,'Prepare verified result',{task:{...task,interaction:{snapshot:{url,text:'Other content Tags: change'}}}},{config:{...config,previousStatus:'expected-marker-present'}})[0].json;
+  assert.equal(absent.record.status,'unexpected');
+  assert.equal(absent.record.changed,true);
+  assert.equal(absent.action.expectedOutcome.criteria[2].kind,'text_absent');
+  assert.throws(()=>run(w,'Prepare verified result',{task:{...task,interaction:{snapshot:{url,text:'Unavailable'}}}},{config}),/Stable page evidence/);
+});
+
+test('Configuration runs without the URL global and rejects unsafe authorities',()=>{
+  const w=load(names[0]);
+  const source=code(w,'Configure authorized browser').replace('brw_REPLACE_ME','brw_synthetic');
+  // Replace only the configuration value, not the guard.
+  function configured(url) {
+    const input=source.replace(/"url": "[^"]+"/, '"url": '+JSON.stringify(url));
+    return vm.runInNewContext('(function(){'+input+'})()',{}, {timeout:1000})[0].json;
+  }
+  assert.equal(configured('https://Example.COM/path?x=1').domains,'example.com');
+  for(const url of ['http://example.com','https://user@example.com','https://example.com:444/','https://example.com#fragment','https://a..example.com','https://example.com./','https://localhost/','https://example.com/a b','https://example.com\\evil.test/']){
+    assert.throws(()=>configured(url),/Configure an HTTPS URL/);
+  }
 });

@@ -30,12 +30,15 @@ const record = { productCode: upc[1], netPrice: Number(price[1]), currency: 'GBP
   {
     file: 'portal-monitor.json',
     name: 'Check an authorized portal status and report changes with BrowserPair',
-    url: 'https://example.com/',
-    expectedText: 'Example Domain',
+    url: 'https://quotes.toscrape.com/',
+    expectedText: 'The world as we have created it',
+    evidenceText: 'Tags:',
     logicalRunId: 'demo-portal-001',
-    goal: 'Check the public synthetic portal heading without changing the page.',
-    parse: `const status = text.includes(config.expectedText) ? 'expected-marker-present' : 'unexpected';
-const record = { status, previousStatus: config.previousStatus, changed: config.previousStatus !== status, sourceUrl: url };`,
+    goal: 'Check the public scraping sandbox for an expected marker without changing the page.',
+    parse: `const present = text.toLowerCase().includes(config.expectedText.toLowerCase());
+const status = present ? 'expected-marker-present' : 'unexpected';
+const record = { status, previousStatus: config.previousStatus, changed: config.previousStatus !== status, sourceUrl: url };
+const criteria = [{kind:'url_equals',value:url},{kind:'text_contains',value:config.evidenceText},{kind:present?'text_contains':'text_absent',value:config.expectedText}];`,
   },
 ];
 
@@ -81,11 +84,14 @@ return [{json:{task:t,ready:false}}];`;
   const start = node('When clicking Execute workflow','n8n-nodes-base.manualTrigger',1,{},0);
   const config = code('Configure authorized browser', `// Replace the placeholder browser ID using BrowserPair > Browser > Get Many.
 // Keep the run ID for retries of the same logical task; change for a new task.
-const config = ${JSON.stringify({browserId:'brw_REPLACE_ME',url:example.url,expectedText:example.expectedText,logicalRunId:example.logicalRunId,previousStatus:'unknown',goal:example.goal},null,2)};
+const config = ${JSON.stringify({browserId:'brw_REPLACE_ME',url:example.url,expectedText:example.expectedText,logicalRunId:example.logicalRunId,previousStatus:'unknown',goal:example.goal,...(example.evidenceText ? {evidenceText:example.evidenceText}: {})},null,2)};
 if (config.browserId === 'brw_REPLACE_ME') throw new Error('Configure an authorized BrowserPair browser ID first');
-const url = new URL(config.url);
-if (url.protocol !== 'https:' || !config.expectedText) throw new Error('Configure an HTTPS URL and an expected page marker');
-return [{json:{...config,domains:url.hostname}}];`,240);
+// n8n Code nodes do not expose the WHATWG URL global. Accept ordinary HTTPS
+// DNS hostnames only, without credentials, custom ports, fragments or backslashes.
+const match = typeof config.url === 'string' && config.url.match(/^https:\\/\\/([A-Za-z0-9.-]+)(?:[/?][^\\s\\\\#]*)?$/);
+const hostname = match ? match[1].toLowerCase() : '';
+if (!match || !hostname.includes('.') || hostname.length > 253 || !hostname.split('.').every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) || !config.expectedText) throw new Error('Configure an HTTPS URL with a DNS hostname and an expected page marker');
+return [{json:{...config,domains:hostname}}];`,240);
   const create = bp('Create read-only task',{resource:'task',operation:'create',browserId:'={{ $json.browserId }}',goal:'={{ $json.goal }}',domains:'={{ $json.domains }}',idempotencyKey:'={{ $json.logicalRunId }}',maxSideEffects:0},480);
   const checkCreate = code('Reject duplicate or completed task',`const t=$input.first().json.task;
 if(!t || !t.id) throw new Error('No task ID returned');
@@ -106,9 +112,9 @@ const snapshot=t.interaction?.snapshot;
 const text=typeof snapshot?.text === 'string' ? snapshot.text : '';
 const url=snapshot?.url;
 if (typeof url !== 'string' || url !== config.url) throw new Error('Unexpected navigation URL; inspect task '+t.id);
-if (!text.includes(config.expectedText)) throw new Error('Expected marker not present; inspect task '+t.id);
+${example.evidenceText ? "if (typeof config.evidenceText !== 'string' || !config.evidenceText.trim() || config.evidenceText.toLowerCase() === config.expectedText.toLowerCase() || !text.toLowerCase().includes(config.evidenceText.toLowerCase())) throw new Error('Stable page evidence not present; inspect task '+t.id);" : "if (!text.includes(config.expectedText)) throw new Error('Expected marker not present; inspect task '+t.id);"}
 ${example.parse}
-return [{json:{taskId:t.id,interactionGeneration:t.interactionGeneration,record,action:{kind:'done',summary:'Read-only observation validated',expectedOutcome:{criteria:[{kind:'url_equals',value:url},{kind:'text_contains',value:config.expectedText}]},tabs:'close'}}}];`,3120);
+return [{json:{taskId:t.id,interactionGeneration:t.interactionGeneration,record,action:{kind:'done',summary:'Read-only observation validated',expectedOutcome:{${example.evidenceText ? 'criteria' : "criteria:[{kind:'url_equals',value:url},{kind:'text_contains',value:config.expectedText}]"}},tabs:'close'}}}];`,3120);
   const done=bp('Finish with independent evidence',{resource:'task',operation:'respond',taskId:'={{ $json.taskId }}',interactionGeneration:'={{ $json.interactionGeneration }}',action:'={{ JSON.stringify($json.action) }}'},3360);
   const w3=wait('Wait for verification',3600);
   const g3=bp('Read final task',{resource:'task',operation:'get',taskId:'={{ $("Create read-only task").first().json.task.id }}'},3840);
