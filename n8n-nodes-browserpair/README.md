@@ -6,10 +6,10 @@ For AI-driven browser tasks, use n8n's built-in MCP Client Tool with BrowserPair
 
 ## Installation
 
-After publication, install `n8n-nodes-browserpair` through Settings > Community
+Install the [published `n8n-nodes-browserpair` package](https://www.npmjs.com/package/n8n-nodes-browserpair) (version 0.1.0) through Settings > Community
 Nodes in self-hosted n8n. The reviewed package and all three examples passed
 live acceptance on n8n 2.50.6 (path-segment escaping requires n8n 2.46.1 or later).
-Check the package's npm availability and n8n Cloud verification separately.
+npm publication was verified on 4 December 2026. n8n Cloud availability and verified-node approval are separate; check the current n8n catalogue.
 
 ## Credentials
 

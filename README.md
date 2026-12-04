@@ -34,11 +34,19 @@ An approved Registry listing, a published ChatGPT plugin and a client's personal
 | Manus | [Manus guide](docs/manus.md) | Custom MCP connection instructions; directory approval not verified |
 | OpenClaw | [Bundle and setup guide](openclaw/README.md) | Separate declarative bundle; ClawHub plugin publication must be verified separately |
 | Kilo Code | [MCP catalog configuration and guide](kilo/README.md) | Native OAuth tested; external PR #907 submitted |
-| n8n | [REST node and MCP setup](n8n-nodes-browserpair/) | Live n8n acceptance passed; npm publication and verified-node review pending |
-| Activepieces | [Independent community piece](activepieces-piece-browserpair/) | Community Edition engine test passed; npm and official catalogue approval pending |
+| n8n | [REST node and MCP setup](n8n-nodes-browserpair/) | [npm 0.1.0 published](https://www.npmjs.com/package/n8n-nodes-browserpair); live n8n acceptance passed; verified-node review separate |
+| Activepieces | [Independent community piece](activepieces-piece-browserpair/) | [npm 0.0.1 published](https://www.npmjs.com/package/@browserpair/piece-browserpair); Community Edition engine test passed; official catalogue approval separate |
 | OpenCode | [V1 MCP configuration and guide](opencode/README.md) | Native OAuth tested on V1; ecosystem publication not verified |
 
 A package existing here is **not** proof of an external marketplace listing or an end-to-end OAuth test. Check the linked guide and the client's current capabilities before installing.
+
+## Integration status
+
+The npm package versions above were verified on 4 December 2026. Package publication is not official marketplace approval. The existing external catalogue proposals for [Hermes Agent](https://github.com/NousResearch/hermes-agent/pull/162677), [Kilo](https://github.com/Kilo-Org/kilo-marketplace/pull/907), [OpenCode](https://github.com/anomalyco/opencode/pull/67638), [Grok Build](https://github.com/xai-org/plugin-marketplace/pull/2218), [Cline](https://github.com/cline/marketplace/pull/524) and [MiniMax Code](https://github.com/MiniMax-AI/MiniMax-Code-Plugins/pull/87) were open at that review. Follow the upstream PR for the current review status.
+
+Call `tools/list` first. OAuth-connected clients use named action tools; agent-key MCP clients use `task_respond` with an action object. ChatGPT's published plugin exposes a narrower surface (no WebMCP pass-through or batch tool); do not assume another client's tools are available. Never invent tools, refs or interaction generations.
+
+A task credit is consumed when the browser accepts a new task. Use the same idempotency key and identical request after a lost creation response. Individual browser actions are not separately charged by BrowserPair. Check [pricing](https://browserpair.com/pricing/) and account usage before starting a new task.
 
 ## Connect a generic MCP client
 
@@ -76,3 +84,5 @@ Some files deliberately appear in more than one package: `skills/browserpair/SKI
 Run `python3 scripts/validate_integrations.py` before submitting changes. GitHub Actions runs the same check on pull requests and updates to `main`. The script validates JSON, referenced package files, MCP endpoint formats, both Skill copies and documentation links. It cannot prove live OAuth compatibility or marketplace publication: test those separately with the [acceptance checklist](docs/connection-and-testing.md).
 
 **Privacy and safety:** The connected Chrome profile keeps its signed-in sessions; browser observations and results can reach the connected AI app. Respect BrowserPair Permissions, confirmations and website policies. Never commit credentials, cookies or user data. [Security](https://browserpair.com/security) · [Privacy](https://browserpair.com/privacy) · [Support](https://browserpair.com/support) · [Product hub](https://github.com/BrowserPair/browserpair)
+
+Source updates in this repository do not automatically update versions already installed from external registries. Check the installed version and the relevant catalogue before using a packaged client.
