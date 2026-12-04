@@ -32,7 +32,7 @@ An approved Registry listing, a published ChatGPT plugin and a client's personal
 | Perplexity | [Perplexity guide](docs/perplexity.md) · `plugin.json` | Custom import instructions; directory approval not verified |
 | Mistral Le Chat / Vibe | [Mistral guide](docs/mistral.md) | Custom MCP connection instructions; directory approval not verified |
 | Manus | [Manus guide](docs/manus.md) | Custom MCP connection instructions; directory approval not verified |
-| OpenClaw | [Bundle and setup guide](openclaw/README.md) | Separate declarative bundle; ClawHub plugin publication must be verified separately |
+| OpenClaw | [Bundle and setup guide](openclaw/README.md) · [ClawHub skill](https://clawhub.ai/browserpair-dev/skills/browserpair) | Separate declarative plugin bundle; the skill listing is not proof of plugin publication |
 | Kilo Code | [MCP catalog configuration and guide](kilo/README.md) | Native OAuth tested; external PR #907 submitted |
 | n8n | [REST node and MCP setup](n8n-nodes-browserpair/) | [npm 0.1.0 published](https://www.npmjs.com/package/n8n-nodes-browserpair); live n8n acceptance passed; verified-node review separate |
 | Activepieces | [Independent community piece](activepieces-piece-browserpair/) | [npm 0.0.1 published](https://www.npmjs.com/package/@browserpair/piece-browserpair); Community Edition engine test passed; official catalogue approval separate |
@@ -42,7 +42,7 @@ A package existing here is **not** proof of an external marketplace listing or a
 
 ## Integration status
 
-The npm package versions above were verified on 4 December 2026. Package publication is not official marketplace approval. The existing external catalogue proposals for [Hermes Agent](https://github.com/NousResearch/hermes-agent/pull/162677), [Kilo](https://github.com/Kilo-Org/kilo-marketplace/pull/907), [OpenCode](https://github.com/anomalyco/opencode/pull/67638), [Grok Build](https://github.com/xai-org/plugin-marketplace/pull/2218), [Cline](https://github.com/cline/marketplace/pull/524) and [MiniMax Code](https://github.com/MiniMax-AI/MiniMax-Code-Plugins/pull/87) were open at that review. Follow the upstream PR for the current review status.
+The npm package versions above were verified on 4 December 2026 against the npm registry API. The Chrome Web Store update service also confirmed extension version 0.5.7 on that date. Check each listing for later releases. Package publication is not official marketplace approval. The existing external catalogue proposals for [Hermes Agent](https://github.com/NousResearch/hermes-agent/pull/162677), [Kilo](https://github.com/Kilo-Org/kilo-marketplace/pull/907), [OpenCode](https://github.com/anomalyco/opencode/pull/67638), [Grok Build](https://github.com/xai-org/plugin-marketplace/pull/2218), [Cline](https://github.com/cline/marketplace/pull/524) and [MiniMax Code](https://github.com/MiniMax-AI/MiniMax-Code-Plugins/pull/87) were open at that review. Follow the upstream PR for the current review status.
 
 Call `tools/list` first. OAuth-connected clients use named action tools; agent-key MCP clients use `task_respond` with an action object. ChatGPT's published plugin exposes a narrower surface (no WebMCP pass-through or batch tool); do not assume another client's tools are available. Never invent tools, refs or interaction generations.
 
@@ -86,3 +86,5 @@ Run `python3 scripts/validate_integrations.py` before submitting changes. GitHub
 **Privacy and safety:** The connected Chrome profile keeps its signed-in sessions; browser observations and results can reach the connected AI app. Respect BrowserPair Permissions, confirmations and website policies. Never commit credentials, cookies or user data. [Security](https://browserpair.com/security) · [Privacy](https://browserpair.com/privacy) · [Support](https://browserpair.com/support) · [Product hub](https://github.com/BrowserPair/browserpair)
 
 Source updates in this repository do not automatically update versions already installed from external registries. Check the installed version and the relevant catalogue before using a packaged client.
+
+Protected observation categories are not disclosed by the external MCP or REST APIs, in either permission mode. Complete required sensitive user steps in Chrome, not in chat. See [Sensitive access](https://docs.browserpair.com/sensitive-access).
