@@ -2,7 +2,7 @@
 
 The [MCP.yaml](MCP.yaml) is the submitted Kilo Marketplace configuration.
 [Marketplace PR #907](https://github.com/Kilo-Org/kilo-marketplace/pull/907)
-is an external review request, not proof of marketplace publication.
+remained open on 26 December 2026; it is an external review request, not proof of marketplace publication.
 
 Pair your Chrome in [BrowserPair](https://app.browserpair.com/).
 Kilo CLI 7.8.40 was tested with the remote HTTP endpoint and a dedicated

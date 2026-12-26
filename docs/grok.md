@@ -12,6 +12,6 @@ The [official submission form](https://x.ai/bot/marketplace/submit-a-plugin) acc
 
 This repository contains `.grok-plugin/plugin.json`, `.mcp.json` and a referenced BrowserPair skill. The remote MCP is Streamable HTTP with OAuth; no local executable or hook is included. Follow your current Grok Build plugin installer, then complete OAuth and run the acceptance test.
 
-The [official Build catalog](https://github.com/xai-org/plugin-marketplace) accepts pull requests to `.grok-plugin/marketplace.json`. Reference this public repository and pin a full 40-character commit SHA. Regenerate the component index and run the catalog validator. Catalog review and approval are separate from publishing these source files.
+The [official Build catalog](https://github.com/xai-org/plugin-marketplace) accepts pull requests to `.grok-plugin/marketplace.json`. Reference this public repository and pin a full 40-character commit SHA. Regenerate the component index and run the catalog validator. Catalog review and approval are separate from publishing these source files. The existing [catalog PR #2218](https://github.com/xai-org/plugin-marketplace/pull/2218) remained open on 26 December 2026; this is not marketplace approval.
 
-Sources: [Connectors](https://docs.x.ai/grok/connectors), [Build plugin support](https://docs.x.ai/build/features/skills-plugins-marketplaces), [Catalog contribution guide](https://github.com/xai-org/plugin-marketplace/blob/main/CONTRIBUTING.md).
+Sources: [Connectors](https://docs.grok.com/grok/connectors), [Build plugin support](https://docs.grok.com/build/features/skills-plugins-marketplaces), [Catalog contribution guide](https://github.com/xai-org/plugin-marketplace/blob/main/CONTRIBUTING.md).
