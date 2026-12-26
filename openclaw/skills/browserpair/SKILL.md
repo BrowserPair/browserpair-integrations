@@ -6,7 +6,7 @@ description: Use BrowserPair to carry out a task in the user's own signed-in Chr
 # Working in the user's Chrome with BrowserPair
 
 1. Call `browser_list` to find the user's connected Chrome. If none is online, ask the user to open Chrome with the BrowserPair extension.
-2. Call `browser_run` with `goal`, `browser_id`, initial `allowed_domains`, and a stable `idempotency_key` for this logical task. Then read `task_state`. An accepted new task uses one credit.
+2. Call `browser_run` with `goal`, `browser_id`, initial `allowed_domains`, and a stable `idempotency_key` for this logical task. Then read `task_state`. An accepted browser task normally uses one monthly credit; a task cancelled or blocked before any page action does not consume a monthly credit (see the [changelog](https://browserpair.com/changelog/)).
 3. Inspect `tools/list`. OAuth apps use named actions (`task_click`, `task_fill`, `task_navigate`, ...); agent-key clients use `task_respond`. Take one action at a time with current refs and `interaction_generation`. Read-only `task_find` or unscoped `task_extract` may return newer delivered evidence; use that view for actions and ref-scoped requests. ChatGPT does not expose batch or WebMCP pass-through tools.
 4. When a step needs the user's approval, BrowserPair asks them in Chrome. Wait and call `task_state` again; never repeat the step yourself.
 5. Finish with `task_done` (or `task_respond` with `action.kind: done`) and provide `expectedOutcome` criteria when supported by the observed page. Report a verified result only when BrowserPair's actual verification state confirms it.

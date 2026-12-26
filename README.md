@@ -48,7 +48,7 @@ Registry and store evidence was refreshed on 26 December 2026: the [official MCP
 
 Call `tools/list` first. OAuth-connected clients use named action tools; agent-key MCP clients use `task_respond` with an action object. ChatGPT's published plugin exposes a narrower surface (no WebMCP pass-through or batch tool); do not assume another client's tools are available. Never invent tools, refs or interaction generations. Use a fresh view for mutations and ref-scoped operations. Read-only search and unscoped extraction may answer from a newer delivered view; follow the returned guidance and use that view’s generation for subsequent actions. If the connection advertises `send_feedback`, it reports product problems without task credits or a browser action; omit private page content, full URLs and secrets.
 
-A task credit is consumed when the browser accepts a new task. Use the same idempotency key and identical request after a lost creation response. Individual browser actions are not separately charged by BrowserPair. Check [pricing](https://browserpair.com/pricing/) and account usage before starting a new task.
+An accepted browser task normally uses one monthly credit; a task cancelled or blocked before any page action does not consume a monthly credit (see the [changelog](https://browserpair.com/changelog/)). Use the same idempotency key and identical request after a lost creation response. Individual browser actions are not separately charged by BrowserPair. Check [pricing](https://browserpair.com/pricing/) and account usage before starting a new task.
 
 ## Connect a generic MCP client
 
