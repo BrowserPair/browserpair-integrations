@@ -1,5 +1,5 @@
 # BrowserPair for Activepieces
-Independent community piece, [published on npm as version 0.0.1](https://www.npmjs.com/package/@browserpair/piece-browserpair). Minimum supported Activepieces release: 0.94.0. npm publication was verified on 4 December 2026; official catalogue listing is not claimed.
+Independent community piece, [published on npm as version 0.0.1](https://www.npmjs.com/package/@browserpair/piece-browserpair). Minimum supported Activepieces release: 0.94.0. The npm registry still lists 0.0.1 as latest as of 26 December 2026; official catalogue listing is not claimed.
 
 Connect an authorized Chrome profile to an Activepieces workflow or AI agent using a scoped BrowserPair Agent Key. The key is sent only to https://api.browserpair.com over certificate-validated TLS. Do not put keys in flow notes or shared examples.
 

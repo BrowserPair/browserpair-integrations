@@ -11,4 +11,4 @@ Complete BrowserPair authorization and run the [acceptance test](connection-and-
 
 [Studio connector management](https://docs.mistral.ai/studio/connectors/management) supports private, workspace and organization scopes. Sharing inside a workspace is not a public directory listing. Directory publication is subject to separate [Connector Terms](https://legal.mistral.ai/terms/connectors-terms/) and review; this package does not claim approval.
 
-Sources: [Connectors overview](https://docs.mistral.ai/studio/connectors/overview), [Mistral announcement](https://mistral.ai/news/connectors/).
+Sources: [Connectors overview](https://docs.mistral.ai/studio/connectors), [Mistral announcement](https://mistral.ai/news/connectors/).

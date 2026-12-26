@@ -26,7 +26,7 @@ in OpenCode's credential storage. No credentials belong in this file.
 
 The configuration here is for V1; newer V2 configuration uses a
 different schema. Consult the current [OpenCode MCP documentation](https://opencode.ai/docs/mcp-servers/)
-before using it with V2. A V2 runtime has not been tested for this guide.
+before using it with V2. A V2 runtime has not been tested for this guide. The existing [external catalogue PR #67638](https://github.com/anomalyco/opencode/pull/67638) remained open on 26 December 2026; it is not proof of ecosystem publication.
 
 Browser observations may expose signed-in page content to your AI
 provider. Follow BrowserPair's permission prompts, avoid untrusted

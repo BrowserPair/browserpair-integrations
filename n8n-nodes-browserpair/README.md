@@ -9,7 +9,7 @@ For AI-driven browser tasks, use n8n's built-in MCP Client Tool with BrowserPair
 Install the [published `n8n-nodes-browserpair` package](https://www.npmjs.com/package/n8n-nodes-browserpair) (version 0.1.0) through Settings > Community
 Nodes in self-hosted n8n. The reviewed package and all three examples passed
 live acceptance on n8n 2.50.6 (path-segment escaping requires n8n 2.46.1 or later).
-npm publication was verified on 4 December 2026. n8n Cloud availability and verified-node approval are separate; check the current n8n catalogue.
+The npm registry still lists 0.1.0 as latest as of 26 December 2026; the n8n runtime acceptance described above was performed on the stated earlier version. n8n Cloud availability and verified-node approval are separate; check the current n8n catalogue.
 
 ## Credentials
 
@@ -54,9 +54,7 @@ as success.
 
 Use n8n's MCP Client Tool with Streamable HTTP and the official remote MCP URL
 https://mcp.browserpair.com/mcp. For Bearer authentication, use a dedicated
-BrowserPair Agent Key in n8n's credential store. The agent must call browser_list,
-browser_run, task_state, the necessary task actions, and task_done with expected
-outcome criteria. A task may wait for user approval. n8n 2.50.6's built-in MCP
+BrowserPair Agent Key in n8n's credential store. Inspect `tools/list` first. The agent calls `browser_list`, `browser_run` with a stable idempotency key and `task_state`. Direct Agent Key MCP connections use `task_respond` with the advertised action schema, including `action.kind: done` and supported outcome criteria. OAuth connections instead use named actions and `task_done`. Verify the terminal receipt and report `needs_review` honestly. A task may wait for user approval. n8n 2.50.6's built-in MCP
 Client OAuth2 credential was tested with dynamic client registration and PKCE
 S256, the real BrowserPair consent screen, and a successful scoped
 `browser_list` call. OAuth is supported through the built-in MCP client; the

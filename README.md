@@ -16,8 +16,9 @@ Connect AI agents to **your own signed-in Chrome** using [BrowserPair](https://b
 
 | Listing | Link | Status |
 | --- | --- | --- |
-| GitHub MCP Registry | [BrowserPair MCP server](https://github.com/mcp/com.browserpair/browserpair) | Listed; links to this repository as its integration source |
+| GitHub MCP Registry | [BrowserPair MCP server](https://github.com/mcp/com.browserpair/browserpair) | Active registry version 1.1.0; links to this repository as its integration source |
 | ChatGPT | [Published BrowserPair plugin](https://chatgpt.com/plugins/plugin_asdk_app_6ac5859a310c8191b959b4cfd69b2668) | Published; connect using OAuth, without manually adding an MCP server |
+| Chrome Web Store | [BrowserPair extension](https://chromewebstore.google.com/detail/agdomhjeahcbelohnmjmbldeldclnoof) | Public listing shows version 0.5.22, updated 26 December 2026 |
 
 An approved Registry listing, a published ChatGPT plugin and a client's personal MCP connection are **different distribution channels**. The Registry entry does not install the Chrome extension or authorize your browser. Registry preview pages may lag behind the latest README in this repository.
 
@@ -25,6 +26,7 @@ An approved Registry listing, a published ChatGPT plugin and a client's personal
 
 | Client | Installation or guide | Availability |
 | --- | --- | --- |
+| Claude / Codex / other MCP clients | [Remote MCP setup](https://docs.browserpair.com/connect-ai-app), plus [common acceptance](docs/connection-and-testing.md) | OAuth connection where supported by the client; check its current configuration syntax |
 | Cursor | [`plugins/browserpair/`](plugins/browserpair/) | Package available here; Cursor Marketplace listing not independently verified |
 | Gemini / Gemini CLI | [Gemini guide](docs/gemini.md) · `gemini-extension.json` | CLI package available; consumer app directory approval not verified |
 | Kimi / Kimi Code | [Kimi guide](docs/kimi.md) · `kimi.plugin.json` | Personal/CLI package available; official directory approval not verified |
@@ -42,11 +44,11 @@ A package existing here is **not** proof of an external marketplace listing or a
 
 ## Integration status
 
-The npm package versions above were verified on 4 December 2026 against the npm registry API. The Chrome Web Store update service also confirmed extension version 0.5.7 on that date. Check each listing for later releases. Package publication is not official marketplace approval. The existing external catalogue proposals for [Hermes Agent](https://github.com/NousResearch/hermes-agent/pull/162677), [Kilo](https://github.com/Kilo-Org/kilo-marketplace/pull/907), [OpenCode](https://github.com/anomalyco/opencode/pull/67638), [Grok Build](https://github.com/xai-org/plugin-marketplace/pull/2218), [Cline](https://github.com/cline/marketplace/pull/524) and [MiniMax Code](https://github.com/MiniMax-AI/MiniMax-Code-Plugins/pull/87) were open at that review. Follow the upstream PR for the current review status.
+Registry and store evidence was refreshed on 26 December 2026: the [official MCP registry record](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.browserpair/browserpair&limit=10) marks 1.1.0 active and latest; the Chrome Web Store lists 0.5.22; the npm registry lists n8n 0.1.0 and Activepieces 0.0.1 as latest. Registry, extension and client package versions are independent. Check the installed extension version and the applicable registry for later releases; a store listing is not proof every installed browser has updated. Package publication is not official marketplace approval. The existing external catalogue proposals for [Hermes Agent](https://github.com/NousResearch/hermes-agent/pull/162677), [Kilo](https://github.com/Kilo-Org/kilo-marketplace/pull/907), [OpenCode](https://github.com/anomalyco/opencode/pull/67638), [Grok Build](https://github.com/xai-org/plugin-marketplace/pull/2218), [Cline](https://github.com/cline/marketplace/pull/524) and [MiniMax Code](https://github.com/MiniMax-AI/MiniMax-Code-Plugins/pull/87) were all still open on 26 December 2026. Follow the upstream PR for the current review status; these are proposals, not listings.
 
-Call `tools/list` first. OAuth-connected clients use named action tools; agent-key MCP clients use `task_respond` with an action object. ChatGPT's published plugin exposes a narrower surface (no WebMCP pass-through or batch tool); do not assume another client's tools are available. Never invent tools, refs or interaction generations.
+Call `tools/list` first. OAuth-connected clients use named action tools; agent-key MCP clients use `task_respond` with an action object. ChatGPT's published plugin exposes a narrower surface (no WebMCP pass-through or batch tool); do not assume another client's tools are available. Never invent tools, refs or interaction generations. Use a fresh view for mutations and ref-scoped operations. Read-only search and unscoped extraction may answer from a newer delivered view; follow the returned guidance and use that view’s generation for subsequent actions. If the connection advertises `send_feedback`, it reports product problems without task credits or a browser action; omit private page content, full URLs and secrets.
 
-A task credit is consumed when the browser accepts a new task. Use the same idempotency key and identical request after a lost creation response. Individual browser actions are not separately charged by BrowserPair. Check [pricing](https://browserpair.com/pricing/) and account usage before starting a new task.
+An accepted browser task normally uses one monthly credit; a task cancelled or blocked before any page action does not consume a monthly credit (see the [changelog](https://browserpair.com/changelog/)). Use the same idempotency key and identical request after a lost creation response. Individual browser actions are not separately charged by BrowserPair. Check [pricing](https://browserpair.com/pricing/) and account usage before starting a new task.
 
 ## Connect a generic MCP client
 
@@ -63,7 +65,7 @@ BrowserPair's remote MCP server supports OAuth. For a client that accepts an `mc
 }
 ```
 
-Some clients use the base URL `https://mcp.browserpair.com` instead. Use the endpoint and configuration expected by your particular client; these formats are not interchangeable across all apps. For full instructions see [Remote MCP documentation](https://docs.browserpair.com/remote-mcp) and the [connection test](docs/connection-and-testing.md).
+The service supports both this explicit resource and the root URL `https://mcp.browserpair.com` used by the MCP registry. Discovery must match the configured resource exactly. Use the configuration syntax your client documents; do not assume configuration keys are interchangeable. The [shared connection checklist](docs/connection-and-testing.md) describes the well-known OAuth metadata for each resource. For full instructions see [Remote MCP documentation](https://docs.browserpair.com/remote-mcp) and the [connection test](docs/connection-and-testing.md).
 
 ## Repository layout
 
@@ -74,6 +76,8 @@ Some clients use the base URL `https://mcp.browserpair.com` instead. Use the end
 | `kimi.plugin.json`, `.grok-plugin/` | Kimi and Grok Build package metadata |
 | `.cursor-plugin/`, `plugins/browserpair/` | Cursor marketplace entry and bundled plugin |
 | `openclaw/` | OpenClaw bundle with BrowserPair skill and remote OAuth MCP definition |
+| `kilo/`, `opencode/` | Native client remote OAuth setup |
+| `n8n-nodes-browserpair/`, `activepieces-piece-browserpair/` | Independent community packages with REST Agent Key credentials, tests and reproducible package checks |
 | `docs/` | Platform-specific guides and the shared acceptance test |
 | `scripts/validate_integrations.py` | Offline manifest, path and Skill-consistency checks |
 
