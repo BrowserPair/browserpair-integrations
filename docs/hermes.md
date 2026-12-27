@@ -35,7 +35,21 @@ mcp_servers:
 
 Run `hermes mcp login browserpair` interactively, then `hermes mcp test browserpair`. Follow Hermes's [remote-host OAuth walkthrough](https://hermesagent.com/docs/user-guide/features/mcp) for local loopback or remote SSH use. A headless profile without cached OAuth tokens cannot silently acquire browser access. If authorization is rejected, keep the server disabled and inspect the server's discovery metadata and client configuration before retrying. Do not substitute an unrelated provider session, paste credentials into chat, or use an unauthenticated fallback.
 
-BrowserPair supports OAuth client metadata discovery and dynamic registration. The legacy submission verified a dedicated loopback callback port on an older Hermes checkout; that is historical evidence, not a guarantee or a requirement for every current client. Prefer the client's normal OAuth flow and use a pinned loopback setting only if required and compatible with the exact installed client.
+### If client metadata verification fails
+
+On the tested 27 December 2026 Hermes build, the automatic Client ID Metadata Document (CIMD) flow reached BrowserPair but returned “The app's OAuth client is unknown or its client metadata could not be verified.” In this specific case, use Hermes's documented per-server [Dynamic Client Registration (DCR) fallback](https://hermesagent.com/docs/reference/mcp-config-reference#client-identification-cimd-and-dcr). Keep OAuth and the approval gate enabled; do not fall back to unauthenticated access.
+
+```yaml
+mcp_servers:
+  browserpair:
+    url: https://mcp.browserpair.com/mcp
+    auth: oauth
+    trust: untrusted
+    oauth:
+      cimd: false
+```
+
+Run `hermes mcp login browserpair` in an interactive terminal and approve only the intended paired Chrome profile. On a remote/headless host, use Hermes's official paste-back prompt for the returned loopback redirect; never put the authorization code or tokens in chat, config, or logs. Then run `hermes mcp test browserpair`. This locally scoped workaround does not disable OAuth, TLS, PKCE, or BrowserPair permissions. Keep other servers' settings unchanged. Prefer the normal automatic flow when it works.
 
 ## Verify and disconnect
 
@@ -47,7 +61,9 @@ To disconnect, remove the named server using `hermes mcp remove browserpair` and
 
 ## Compatibility and distribution status
 
-On 27 December 2026 the current upstream Hermes checkout [7ee11907b22451aecf5f5a253c8a5afe181d1267](https://github.com/NousResearch/hermes-agent/commit/7ee11907b22451aecf5f5a253c8a5afe181d1267) was prepared using Hermes's hash-verified package manager on isolated Linux, with Python 3.14.9. Its actual CLI accepted the direct command above, correctly detected the lack of cached OAuth credentials in a non-interactive profile and received `401 agent_authentication_required` from BrowserPair; OAuth server and explicit-path protected-resource discovery returned HTTP 200. No signed-in account was used, so current OAuth completion, live paired-browser listing, and a real page-read task remain unverified. In a separate loopback-only synthetic Streamable HTTP fixture, real Hermes `mcp add`, `config set ... trust untrusted`, `mcp list`, `mcp test` and removal all passed; the fixture exposed two synthetic tools and no live browser. The older PR documents a successful macOS OAuth/browser task test; that evidence applies only to its recorded build.
+On 27 December 2026 the current upstream Hermes checkout [c625f0c1db684a89b6ef81fb411c4da608c90fa3](https://github.com/NousResearch/hermes-agent/commit/c625f0c1db684a89b6ef81fb411c4da608c90fa3) was installed using the official hash-verified package manager on isolated Linux (Python 3.14.9). Its default CIMD authorization failed with the client metadata error above; the official per-server DCR fallback succeeded. The real Hermes CLI's `mcp login browserpair` authenticated and discovered 45 tools. A subsequent direct read-only test using Hermes's native MCP client found exactly the dedicated paired QA Chrome profile online (extension 0.5.23), opened a synthetic loopback page, verified its heading, and completed the task with `outcome_verified`. No model API, real-world site mutation, or customer data was used. The exact test connection was revoked afterwards. This demonstrates direct integration on the tested build, not a Hermes Marketplace listing or unrestricted test coverage of every tool.
+
+Earlier that day, upstream [7ee11907b22451aecf5f5a253c8a5afe181d1267](https://github.com/NousResearch/hermes-agent/commit/7ee11907b22451aecf5f5a253c8a5afe181d1267) correctly rejected unauthenticated MCP access (`401 agent_authentication_required`), returned HTTP 200 for OAuth discovery, and passed add/list/test/remove against a separate two-tool loopback fixture. The legacy PR's older macOS OAuth/browser test is historical evidence only.
 
 Hermes's current [Plugin Catalog](https://hermesagent.com/docs/user-guide/features/plugin-catalog) reviews a loadable public package at an exact commit SHA. A separate [portable Agent Plugins package](https://hermesagent.com/docs/developer-guide/plugins) is a possible future distribution: a dedicated subdirectory with `plugin.json`, `mcp.json` using Streamable HTTP, and a conservative BrowserPair skill; the Hermes server extension should request untrusted approval behavior. It needs no local executable or new backend. Before any catalog submission, verify the exact supported Hermes release floor, match declared capabilities to the package, run the official plugin validator/security scan, test OAuth with a dedicated test identity, disclose signed-in browser access, and verify denial/revocation. Follow the [admission rules](https://hermesagent.com/docs/developer-guide/plugins/catalog-submission). Do not claim catalog approval until maintainers merge a new exact-SHA entry.
 
