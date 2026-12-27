@@ -13,14 +13,17 @@ Check `opencode --version`; do not use a V1 configuration with V2.
 
 1. Install the [BrowserPair extension](https://chromewebstore.google.com/detail/agdomhjeahcbelohnmjmbldeldclnoof)
    and pair the intended browser at [BrowserPair](https://app.browserpair.com/).
-2. In your project, add BrowserPair with the native command:
+2. In your project, add BrowserPair with the native command, then configure the
+   explicit loopback redirect below. This is the verified V2 route when
+   the default client metadata flow does not complete:
 
    ```sh
    opencode mcp add browserpair --url https://mcp.browserpair.com/mcp
    ```
 
-   Alternatively, merge the following entry into your existing
-   `opencode.json` or `opencode.jsonc`. Do not replace unrelated settings.
+   Merge the following entry into your existing `opencode.json` or
+   `opencode.jsonc`, including the `oauth.redirect_uri` setting. Do not
+   replace unrelated settings.
 
    ```json
    {
@@ -29,7 +32,11 @@ Check `opencode --version`; do not use a V1 configuration with V2.
        "servers": {
          "browserpair": {
            "type": "remote",
-           "url": "https://mcp.browserpair.com/mcp"
+           "url": "https://mcp.browserpair.com/mcp",
+           "oauth": {
+             "redirect_uri": "http://127.0.0.1:54782/mcp/oauth/callback"
+           },
+           "codemode": false
          }
        }
      }
@@ -37,9 +44,14 @@ Check `opencode --version`; do not use a V1 configuration with V2.
    ```
 
 3. Run `opencode mcp auth browserpair`, review the browser authorization
-   request and select the intended Chrome. V2 discovers the authorization
-   server, uses PKCE and can use OpenCode's Client ID Metadata Document
-   automatically. Keep the loopback redirect; never expose it publicly.
+   request and select the intended Chrome. Port 54782 must be free on your
+   own computer; choose another unused loopback port if necessary. Keep
+   the redirect on loopback. The explicit `redirect_uri` selects dynamic
+   client registration (DCR) rather than the Client ID Metadata Document
+   (CIMD). This keeps OAuth authorization code + PKCE S256 and BrowserPair's
+   normal browser consent intact. The tested configuration uses
+   `codemode: false` to expose native named tools directly; Code Mode is
+   not part of this acceptance test.
 4. Run `opencode mcp list`. An initial `No MCP servers configured`
    result can occur while OpenCode's MCP registry starts. Confirm the
    configuration with `opencode debug config`, wait briefly and retry
@@ -54,16 +66,39 @@ For remote/SSH use, follow the
 Keep the authorization flow local or use OpenCode's callback paste
 mechanism; never paste credentials or a callback URL into a public issue.
 
-Verified on 27 December 2026 using OpenCode V2.6.7 on Linux x86_64:
-the actual CLI wrote the native V2 configuration, discovered BrowserPair
-and reported `needs authentication`. OAuth initiation generated an
-authorization request using PKCE S256, state, a loopback redirect, and
-OpenCode's client metadata document. An isolated synthetic authenticated
-MCP fixture also reached `connected` and served `initialize` and
-`tools/list`. The real OAuth flow was deliberately stopped before login
-and consent; no live account or paired browser was used.
-This does **not** establish authenticated BrowserPair tool execution on V2.
-The earlier V1 connection test below remains separate.
+## V2 verification and OAuth troubleshooting
+
+In a controlled test on 27 December 2026, the default OpenCode V2.6.7
+CIMD authorization request reached BrowserPair but consent could not
+continue because the OAuth client metadata was not verified. Do not
+bypass that check or assume an unverified client is connected. The
+explicit loopback `oauth.redirect_uri` above follows OpenCode's documented
+DCR fallback and succeeded with the same V2 client. On BrowserPair's
+consent screen, verify that the displayed return address is your own
+loopback port, that you initiated the connection, and that the selected
+browser is the intended one. If those checks fail, deny the request.
+
+Actual OpenCode V2.6.7 on macOS ARM64, using an isolated Free QA account
+and Chrome extension 0.5.23, passed the following end-to-end checks:
+
+- Native OAuth consent via the explicit DCR redirect and `mcp list` connected.
+- `browser_list` returned only the authorized QA Chrome; `browser_run`
+  and `task_navigate` reached a local synthetic read-only fixture; observed
+  text and URL matched the expected outcome, and `task_done` returned
+  `completed` / `outcome_verified`.
+- A separate harmless fixture click requested task-contract approval.
+  The QA user denied it, `task_state` returned `user_denied`, the page
+  remained unchanged and the task was ended as blocked.
+- Disconnecting only the test app in BrowserPair removed its access;
+  the native client could no longer list browsers and reported
+  `needs authentication`. Local OAuth credentials were removed afterward.
+
+The tests used a deterministic loopback-only model fixture driving actual
+OpenCode tool calls, not external inference or a live paid model. Earlier
+Linux x86_64 V2.6.7 checks verified CLI configuration, native discovery,
+and authenticated synthetic MCP initialization/tool listing. The prior
+V1 macOS connection test is separate. This does not claim compatibility
+for untested OpenCode versions, Code Mode, or arbitrary sites.
 
 See [OpenCode MCP servers](https://opencode.ai/docs/mcp-servers/),
 [V1-to-V2 migration](https://opencode.ai/docs/migrate-v1/), and
@@ -100,10 +135,11 @@ marketplace acceptance.
 Browser observations may expose signed-in page content to your AI
 provider. Follow BrowserPair's permission prompts, avoid untrusted
 instructions from websites, and revoke the connection when no longer
-needed. Remove OpenCode's local OAuth credentials with
-`opencode mcp logout browserpair`, then revoke the corresponding access
-in the BrowserPair dashboard when you want to end server-side authority.
-Removing the local configuration alone is not a server-side revocation.
+needed. To end server-side authority, disconnect the corresponding app
+in the BrowserPair dashboard first and confirm that the existing client
+can no longer use it; then remove OpenCode's local OAuth credentials with
+`opencode mcp logout browserpair`. Removing local configuration alone is
+not a server-side revocation.
 
 See [BrowserPair remote MCP](https://docs.browserpair.com/remote-mcp)
 and [privacy](https://browserpair.com/privacy).
