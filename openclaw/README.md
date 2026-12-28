@@ -7,7 +7,7 @@ embedded credentials.
 
 ## Setup
 
-1. Install the [BrowserPair Chrome extension](https://chromewebstore.google.com/detail/agdomhjeahcbelohnmjmbldeldclnoof)
+1. Install the [BrowserPair Chrome extension](https://chromewebstore.google.com/detail/browserpair-%E2%80%93-let-ai-agen/agdomhjeahcbelohnmjmbldeldclnoof)
    and pair a browser in [BrowserPair](https://app.browserpair.com/).
 2. Use OpenClaw 2026.11.13 or a compatible later release. Once the release
    is visible in ClawHub, install the pinned package:

@@ -11,7 +11,7 @@ Choose the project that should use BrowserPair. Install the current V2 CLI
 from [OpenCode's official installation guide](https://opencode.ai/docs/).
 Check `opencode --version`; do not use a V1 configuration with V2.
 
-1. Install the [BrowserPair extension](https://chromewebstore.google.com/detail/agdomhjeahcbelohnmjmbldeldclnoof)
+1. Install the [BrowserPair extension](https://chromewebstore.google.com/detail/browserpair-%E2%80%93-let-ai-agen/agdomhjeahcbelohnmjmbldeldclnoof)
    and pair the intended browser at [BrowserPair](https://app.browserpair.com/).
 2. In your project, add BrowserPair with the native command, then configure the
    explicit loopback redirect below. This is the verified V2 route when

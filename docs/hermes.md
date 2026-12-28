@@ -4,7 +4,7 @@ BrowserPair connects an AI client to a Chrome profile you have chosen and paired
 
 ## Connect
 
-1. Install the [BrowserPair Chrome extension](https://chromewebstore.google.com/detail/agdomhjeahcbelohnmjmbldeldclnoof) and pair the intended Chrome profile in the [BrowserPair app](https://app.browserpair.com/). Keep that profile online. Use an ordinary test profile and Standard mode for initial acceptance.
+1. Install the [BrowserPair Chrome extension](https://chromewebstore.google.com/detail/browserpair-%E2%80%93-let-ai-agen/agdomhjeahcbelohnmjmbldeldclnoof) and pair the intended Chrome profile in the [BrowserPair app](https://app.browserpair.com/). Keep that profile online. Use an ordinary test profile and Standard mode for initial acceptance.
 2. In an interactive Hermes terminal for the agent profile you wish to connect, run:
 
    ```sh
