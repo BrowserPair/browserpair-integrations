@@ -9,7 +9,7 @@ Let Cursor's agent work in your own signed-in Chrome. BrowserPair connects Curso
 ## Setup
 
 1. Create a BrowserPair account at [app.browserpair.com](https://app.browserpair.com/).
-2. Install the [BrowserPair Chrome extension](https://chromewebstore.google.com/detail/agdomhjeahcbelohnmjmbldeldclnoof) and connect your Chrome in the app.
+2. Install the [BrowserPair Chrome extension](https://chromewebstore.google.com/detail/browserpair-%E2%80%93-let-ai-agen/agdomhjeahcbelohnmjmbldeldclnoof) and connect your Chrome in the app.
 3. Install this plugin in Cursor, then sign in to BrowserPair when Cursor asks (OAuth).
 4. Ask the agent, for example: *"Use BrowserPair to open our staging site, sign-in is already done, and check that the pricing page shows three plans."*
 

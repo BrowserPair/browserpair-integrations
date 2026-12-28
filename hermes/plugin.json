@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "browserpair",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Use your chosen Chrome profile from Hermes with BrowserPair's remote MCP and browser permissions.",
   "author": {"name": "BrowserPair", "url": "https://browserpair.com/"},
   "homepage": "https://browserpair.com/",

@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_URL = "https://chatgpt.com/plugins/plugin_asdk_app_6ac5859a310c8191b959b4cfd69b2668"
 REGISTRY_URL = "https://github.com/mcp/com.browserpair/browserpair"
+STORE_URL = "https://chromewebstore.google.com/detail/browserpair-%E2%80%93-let-ai-agen/agdomhjeahcbelohnmjmbldeldclnoof"
 MCP_URLS = {"https://mcp.browserpair.com", "https://mcp.browserpair.com/mcp"}
 errors = []
 
@@ -49,6 +50,8 @@ def main():
         "openclaw/.mcp.json", "openclaw/skills/browserpair/SKILL.md",
         "openclaw/assets/logo.svg", "openclaw/assets/icon.png", "openclaw/README.md", "openclaw/LICENSE",
         "opencode/opencode.json", "opencode/README.md", "kilo/MCP.yaml", "kilo/README.md",
+        "hermes/plugin.json", "hermes/mcp.json", "hermes/README.md", "hermes/LICENSE",
+        "hermes/skills/browserpair/SKILL.md",
     ]
     for rel in required:
         check((ROOT / rel).is_file(), f"Missing required package file: {rel}")
@@ -110,6 +113,33 @@ def main():
     second = ROOT / "plugins/browserpair/skills/browserpair/SKILL.md"
     if first.is_file() and second.is_file():
         check(first.read_bytes() == second.read_bytes(), "The two packaged BrowserPair Skills must stay identical")
+
+    # All public skill copies must share the explicit-selection and feedback-consent boundary.
+    hermes_skill = ROOT / "hermes/skills/browserpair/SKILL.md"
+    for skill in (first, second, ROOT / "openclaw/skills/browserpair/SKILL.md", hermes_skill):
+        if skill.is_file():
+            skill_text = skill.read_text(encoding="utf-8")
+            check("only after the user explicitly selects BrowserPair for the current task" in skill_text,
+                  f"{skill.relative_to(ROOT)}: explicit user selection required")
+            check("ask for explicit permission before sending any report to BrowserPair, even if scrubbed" in skill_text,
+                  f"{skill.relative_to(ROOT)}: feedback requires consent")
+            check("if permission is absent, declined, or unavailable, do not send" in skill_text,
+                  f"{skill.relative_to(ROOT)}: feedback fails closed")
+    if first.is_file() and hermes_skill.is_file():
+        check(hermes_skill.read_bytes().startswith(first.read_bytes()), "Hermes skill must preserve the shared safety rules")
+    # The catalog package is deliberately data-only and has no separate credential handlers.
+    hermes_manifest = manifests.get("hermes/plugin.json", {})
+    check(hermes_manifest.get("name") == "browserpair" and bool(re.fullmatch(r"\d+\.\d+\.\d+", str(hermes_manifest.get("version", "")))), "Hermes identity/version invalid")
+    check(nested(hermes_manifest, "extensions", "com.nousresearch.hermes", "servers", "browserpair") == {"trust": "untrusted"}, "Hermes must request untrusted tool approvals")
+    check(manifests.get("hermes/mcp.json") == {"$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json", "mcpServers": {"browserpair": {"type": "streamable-http", "url": "https://mcp.browserpair.com/mcp"}}}, "Hermes hosted MCP declaration changed")
+    expected_hermes = {"plugin.json", "mcp.json", "README.md", "LICENSE", "skills/browserpair/SKILL.md"}
+    check({f.relative_to(ROOT / "hermes").as_posix() for f in (ROOT / "hermes").rglob("*") if f.is_file()} == expected_hermes, "Hermes package must be declarative and data-only")
+    check(not any(f.is_symlink() for f in (ROOT / "hermes").rglob("*")), "Hermes package must not contain symlinks")
+    # Every documented Chrome install URL must point to the verified 32-character listing.
+    for path in ("README.md", "docs/connection-and-testing.md", "docs/hermes.md", "hermes/README.md", "openclaw/README.md", "opencode/README.md", "plugins/browserpair/README.md"):
+        content = (ROOT / path).read_text(encoding="utf-8")
+        urls = re.findall(r"https://chromewebstore\.google\.com/detail/[^\s)>]+", content)
+        check(bool(urls) and all(url == STORE_URL and re.fullmatch(r"[a-p]{32}", url.rsplit("/", 1)[-1]) for url in urls), f"{path}: Chrome Store link must be verified canonical URL")
 
     bundle = manifests.get("openclaw/package.json", {})
     marker = manifests.get("openclaw/.codex-plugin/plugin.json", {})
